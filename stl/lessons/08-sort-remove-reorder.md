@@ -138,6 +138,40 @@ auto removed=before-a.size();
 
 若只处理 [first,last) 子区间，不能随便 erase(newEnd,a.end())，否则会连原区间之外的后缀一起删。需要删除的是 [newEnd,last)，且修改后重新取得后续位置；本章完整程序都处理全区间。
 
+### 动手推演 · 同时删除相邻的两个负数，写入位置怎样走
+
+把 [3,−1,−4,2,5] 中的负数去掉。想象有两个下标，一个逐个读原序列，一个指向下一个保留值该写的位置。先手写一次压缩，再和标准算法对照。
+
+```cpp
+#include <iostream>
+#include <algorithm>
+#include <vector>
+
+int main() {
+    std::vector<int> a{3, -1, -4, 2, 5};
+    auto b = a;
+    std::size_t write = 0;
+    for (int x : a) {
+        if (x >= 0) a[write++] = x;
+        std::cout << write << ' ';
+    }
+    auto stop = std::remove_if(b.begin(), b.end(), [](int x) { return x < 0; });
+    std::cout << '\n' << stop - b.begin() << ' ' << b.size() << '\n';
+    b.erase(stop, b.end());
+    for (int x : b) std::cout << x << ' ';
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+1 1 1 2 3
+3 5
+3 2 5
+```
+
+读到两个负数时写入位置一直停在 1。随后把 2 写到下标 1，把 5 写到下标 2。写入位置始终没有超过已读取的范围，所以未读数据仍安全。算法返回下标 3 对应的位置，此时长度仍为 5。最后 erase 才销毁尾部两个元素。若全部为负，stop 等于 begin()，同一行 erase 就能清空容器。
+
 ## 7 partition 按真假分成两段
 
 ```cpp

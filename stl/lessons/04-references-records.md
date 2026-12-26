@@ -245,6 +245,36 @@ const auto& [nameRead, scoreRead] = s; // 只读观察原对象
 
 在 vector 元素上建立的绑定仍受前两课失效规则约束。别在持有引用绑定时对同一 vector 做可能扩容的 push_back；引用语法不延长容器元素生命。
 
+### 动手推演 · 给同一份成绩取两个名字
+
+把一名学生的两次成绩保存在 pair 里。先拆出副本，再直接绑定原记录。猜一猜，下面两次加分会把原来的 60 改成多少。
+
+```cpp
+#include <iostream>
+#include <tuple>
+#include <utility>
+
+int main() {
+    std::pair<int, int> scores{60, 85};
+    auto [first, second] = scores;
+    auto& [x, y] = scores;
+    first += 5;
+    x += 2;
+    std::cout << first << ' ' << x << ' ' << scores.first << '\n';
+    std::tie(first, second) = scores;
+    std::cout << first << ' ' << second << ' ' << y;
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+65 62 62
+62 85 85
+```
+
+第一行声明创建了一份成绩记录。接下来的 auto 绑定在记录副本上，所以 first 变成 65 时原记录仍是 60。带 & 的 x 直接对应 scores.first，加 2 后两者都读到 62。最后 tie 给两个已有变量重新赋值，覆盖了 65。此后再改 x，first 仍保持 62。判断这类问题时，先在纸上为每个独立对象画一格，再把引用名字写在对应格旁边。
+
 ## 9 综合任务 成绩统一调整与统计
 
 输入约定：先输入 n 和 bonus，n 在 0～100000，bonus 在 -100～100；随后 n 条 `姓名 成绩`。姓名是 1～100 字节且不含空白的单词（UTF-8 名字按字节计数），成绩是 0～100 的整数。此例用 >>，不支持姓名中的空格。

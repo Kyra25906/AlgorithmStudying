@@ -153,6 +153,37 @@ s.substr(2, 4) 截取下标 [2,6)，得到 "me=a"
 
 这是本课最重要的一条区分：**位置告诉你从哪里开始，数量告诉你取多少。**
 
+### 动手推演 · 如何把一行切成字段，并保留空字段
+
+读入 A,,B, 时，有人会数出两个名字，但表格需要四列。每遇到一个逗号，就输出它左侧尚未处理的部分。最后一个逗号后面也有一列。
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "A,,B,";
+    std::size_t start = 0;
+    while (true) {
+        auto pos = s.find(',', start);
+        if (pos == std::string::npos) {
+            std::cout << '[' << s.substr(start) << ']';
+            break;
+        }
+        std::cout << '[' << s.substr(start, pos - start) << ']';
+        start = pos + 1;
+    }
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+[A][][B][]
+```
+
+第一次 start=0、pos=1，取一个字符 A。第二次 start 和 pos 都是 2，长度为 0。第三次从 3 取出 B。此时 start=5，恰好等于字符串长度，substr(5) 返回空串。把更新 start 的语句放在失败判断之后，可以避免 npos 加一回绕到 0。这里约定逗号总是分隔符，带引号的 CSV 还需处理引号状态。
+
 ## 6 修改：先推演状态，再写接口
 
 ```text

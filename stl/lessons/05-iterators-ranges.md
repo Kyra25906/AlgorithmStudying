@@ -194,6 +194,35 @@ std::copy(a.begin()+1,a.end(),a.begin()); // 合法左移覆盖，得到 [2,3,4,
 
 对于 k 个 int，向已有元素 copy 进行 k 次赋值；向 vector 尾插按均摊 O(k) 分析。向链表前进 k 步是 O(k)，不是因为代码只有一次 next 调用就变成 O(1)。
 
+### 动手推演 · 把前三项向右挪一格，为什么要从后往前写
+
+四个位置依次放着 1、2、3、0。目标是保留下标 0，同时把原来的前三项复制到下标 1、2、3。先用手写循环观察从左到右覆盖会发生什么。
+
+```cpp
+#include <iostream>
+#include <algorithm>
+#include <vector>
+
+int main() {
+    std::vector<int> a{1, 2, 3, 0};
+    auto b = a;
+    for (int i = 0; i < 3; ++i) a[i + 1] = a[i];
+    std::copy_backward(b.begin(), b.begin() + 3, b.end());
+    for (int x : a) std::cout << x;
+    std::cout << '\n';
+    for (int x : b) std::cout << x;
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+1111
+1123
+```
+
+循环第一步把原来的 2 改成 1，第二步读到的就是这个 1，错误一路传下去。copy_backward 从目标尾后位置向前写，先把 3 写到下标 3，再写 2，最后写 1。第三个参数传 end()，因为最后一个要写的位置是 end() 前一格。目标四个元素事先已经存在。这里用手写循环展示覆盖后果，直接对这个右移区间调用 std::copy 会违反它的前置条件。
+
 ## 10 综合任务 安全的区间复制
 
 输入 n、l、r，然后 n 个 int。要求 0<=n<=100000 且 0<=l<=r<=n。复制原序列下标 [l,r) 到独立 vector，打印长度、正向结果和反向结果；原序列不变。

@@ -50,6 +50,43 @@ s.pop();
 
 这三行位于处理右括号的分支，expected 是该右括号对应的左括号。第一行挡住单独的 ]，第二行挡住类型不符，第三行只在匹配成功后执行。若输入是 ((，整个循环不会进入这个分支，因此循环结束仍要返回 s.empty()。
 
+### 动手推演 · 同一批数交给三种容器
+
+按 4、9、2 的顺序到达。第一个到的是 4，最后到的是 2，最大的是 9。三者各不相同，适合检验自己有没有混淆 top 和 front。
+
+```cpp
+#include <iostream>
+#include <stack>
+#include <queue>
+
+int main() {
+    std::stack<int> s;
+    std::queue<int> q;
+    std::priority_queue<int> h;
+    for (int x : {4, 9, 2}) {
+        s.push(x);
+        q.push(x);
+        h.push(x);
+    }
+    while (!s.empty()) {
+        std::cout << s.top() << ' ' << q.front() << ' ' << h.top() << '\n';
+        s.pop();
+        q.pop();
+        h.pop();
+    }
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+2 4 9
+9 9 4
+4 2 2
+```
+
+每行按栈、队列、最大堆排列。第一轮弹出后，栈顶露出 9，队首轮到 9，堆从剩余 4 和 2 中选出 4。循环只检查栈是否为空，是因为这里三个容器入队次数相同，每轮又都恰好弹出一次。若把它们改成独立接收任务，就应分别判断是否为空。
+
 ## 分层练习
 
 1. push 1、push 2、pop 后，stack.top 和 queue.front 各是什么？

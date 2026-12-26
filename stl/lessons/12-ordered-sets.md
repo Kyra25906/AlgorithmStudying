@@ -64,6 +64,40 @@ if (it != tickets.begin()) {
 
 卖出后还有 3、5、9。先复制价格再删除，避免读取失效的迭代器。预算为 2 时边界等于 begin()，没有可买的票。预算为 10 时边界是 end()，非空集合可以从这里后退到 9。空集合的 begin() 与 end() 相同，也会安全跳过。一次售票由 O(log n) 的定位和摊还常数时间的按位置删除组成。
 
+### 动手推演 · 三位顾客连续买票
+
+沿用前面的票价。每位顾客最多买一张，预算依次为 5、5、4。观察同价的两张票何时用完。
+
+```cpp
+#include <iostream>
+#include <set>
+
+int main() {
+    std::multiset<int> tickets{3, 5, 5, 9};
+    for (int money : {5, 5, 4}) {
+        auto it = tickets.upper_bound(money);
+        if (it == tickets.begin()) {
+            std::cout << "none\n";
+            continue;
+        }
+        --it;
+        std::cout << *it << ' ';
+        tickets.erase(it);
+        std::cout << tickets.size() << '\n';
+    }
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+5 3
+5 2
+3 1
+```
+
+每行先打印成交价，再打印剩余张数。第一次只删除一张 5 元票，第二个人还能买到同价票。第三次只剩 3 和 9，预算 4 的上界指向 9，退一步得到 3。若把 erase(it) 换成 erase(*it)，第一轮两张 5 元票都会被删掉，第二个人只能买到 3 元票，第三个人将看到 none。
+
 ## 分层练习
 
 1. multiset{1,1,2} 执行 erase(1) 返回多少，剩下什么？

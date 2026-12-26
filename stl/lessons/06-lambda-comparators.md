@@ -164,6 +164,37 @@ A=(90,"Z")、B=(80,"A") 时，A 通过成绩排前，B 又通过姓名排前，�
 
 比较器实验在有限数据集上检查四类关系，用反例拒绝坏规则，但不把坏规则交给 sort。有限测试不能证明所有输入合法，最终仍需解释为什么规则成立。实验中的 template<class Compare> 只是让同一个检查函数接收不同规则；暂时看不懂模板声明时，可以先阅读 main 中的测试对象和本节反例。
 
+### 动手推演 · 自己写一个比较器，怎样知道方向对不对
+
+任务要求分数高的在前，同分时学号小的在前。先把比较器当作普通函数调用两次，再交给 sort。这样能分清错误出在比较规则还是数据上。
+
+```cpp
+#include <iostream>
+#include <algorithm>
+#include <vector>
+
+int main() {
+    struct Student { int id, score; };
+    std::vector<Student> a{{3, 80}, {2, 90}, {1, 80}};
+    auto before = [](const Student& x, const Student& y) {
+        if (x.score != y.score) return x.score > y.score;
+        return x.id < y.id;
+    };
+    std::cout << before(a[0], a[1]) << ' ' << before(a[2], a[0]) << '\n';
+    std::sort(a.begin(), a.end(), before);
+    for (const auto& s : a) std::cout << s.id << ' ';
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+0 1
+2 1 3
+```
+
+第一次询问 80 分能否排在 90 分之前，返回 false，默认打印 0。第二次分数相同，编号 1 比 3 小，返回 true。排序时传 before，算法自己选取要比较的两个对象。若写成 before(a[0],a[1])，传入的就成了一个布尔值。还可手算 before(a[0],a[0])，任何记录与自己比较都必须返回 false。
+
 ## 8 多关键字排序 先比什么写在前面
 
 ```cpp

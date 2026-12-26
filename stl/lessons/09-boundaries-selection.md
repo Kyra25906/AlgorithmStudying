@@ -50,6 +50,37 @@ auto count = right - left;
 
 取最小三项时还要区分位置与数量。下标 0、1、2 共三项，所以 partial_sort 的中间参数指向下标 3，而第三小本身位于下标 2。
 
+### 动手推演 · 同一份成绩，求第 3 大和前三名
+
+把 90、60、95、90、70 从高到低排，第三项是 90。题目如果只问这一项，只要让下标 2 上出现正确的数。如果要求按顺序输出前三名，就要排好整个前缀。
+
+```cpp
+#include <iostream>
+#include <algorithm>
+#include <functional>
+#include <vector>
+
+int main() {
+    std::vector<int> a{90, 60, 95, 90, 70};
+    int k = 3;
+    auto high = std::greater<int>{};
+    auto b = a;
+    std::nth_element(b.begin(), b.begin() + k - 1, b.end(), high);
+    std::cout << b[k - 1] << '\n';
+    std::partial_sort(a.begin(), a.begin() + k, a.end(), high);
+    for (int i = 0; i < k; ++i) std::cout << a[i] << ' ';
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+90
+95 90 90
+```
+
+high(x,y) 在 x 更大时返回真，因此两次选择都从高分开始算。两个 90 分占两个名额。若先去重，第三个不同分数就变成 70。nth_element 之后不要把前两项当作排好的名次。若 k 来自输入，先验证 k 至少为 1 且不超过长度，再构造指向第 k 项的迭代器。
+
 ## 分层练习
 
 1. 对 `[2,4,4,4,7]` 查询 1、4、9，写出左右下标。

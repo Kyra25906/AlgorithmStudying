@@ -188,6 +188,33 @@ auto dot = std::inner_product(x.begin(),x.end(),y.begin(),0LL); // 80
 
 本节算法均按线性次数处理元素，前提是把单次算术视为常数成本。复杂度小不代表数值范围必然安全。
 
+### 动手推演 · 用前缀和算一段区间的总分
+
+三场得分为 2、5、−1。要反复查询从第 l 项到第 r 项之前的和，能否把每次遍历变成一次减法？令 p[i] 存前 i 项的和。前零项的和为 0，因此 p 比原数组多一格。
+
+```cpp
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+int main() {
+    std::vector<long long> a{2, 5, -1};
+    std::vector<long long> p(a.size() + 1, 0);
+    std::partial_sum(a.begin(), a.end(), p.begin() + 1);
+    for (auto x : p) std::cout << x << ' ';
+    std::cout << '\n' << p[3] - p[1] << ' ' << p[2] - p[2];
+}
+```
+
+先用纸笔预测，再对照程序输出。
+
+```text
+0 2 7 6
+4 0
+```
+
+输出起点向后移动一格，让 p[0] 保留 0。p[3] 包含 2、5、−1，减去 p[1] 里的 2，剩下 5 加 −1，正好是区间 [1,3) 的 4。空区间两端相同，相减自然为零。预处理时间与空间均为 O(n)，每次查询 O(1)。先确认 0 ≤ l ≤ r ≤ n，并保证前缀和及差都能用 long long 表示。
+
 ## 10 综合任务 筛选 平方与累计统计
 
 输入 n 与 threshold，0<=n<=100000，threshold 在 [-1000000,1000000]；随后 n 个同范围内的整数。
