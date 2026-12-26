@@ -143,6 +143,36 @@ C++17 的普通值 pair 支持按字典序比较：先比 first，只有第一�
 
 不要把所有业务记录都写成 first/second。如果读代码时经常需要猜“second 是年龄还是成绩”，应该给字段起名字。
 
+## 从局部变量到返回值
+
+假设学生的分数是 80、45、90。每读完一个学生，(passed,total) 从 (0,0) 依次变为 (1,80)、(1,125)、(2,215)。第二次只有总分变化，因为 45 没有达到 60 分。
+
+```cpp
+std::pair<int, long long> summarize(const std::vector<Student>& students) {
+    int passed = 0;
+    long long total = 0;
+    for (const auto& student : students) {
+        if (student.score >= 60) ++passed;
+        total += student.score;
+    }
+    return {passed, total};
+}
+```
+
+在局部变量销毁前，返回结果的 first 已经用 2 初始化，second 已经用 215 初始化。调用方写 auto result = summarize(students)，此后可以独立使用 result.first 和 result.second。参数里的 & 只说明函数借用学生列表，返回值是否借用数据要看返回类型。
+
+若用 auto 推导返回类型并写 return std::tie(passed,total)，两个成员都引用局部变量，返回后再读取就会访问已销毁的对象。对照下面的实验，逐行预测 x 的值。
+
+```cpp
+int x = 10;
+auto values = std::make_tuple(x);
+auto refs = std::tie(x);
+x = 20;
+std::get<0>(refs) = 30;
+```
+
+values 在创建时记下 10。refs 一直连接着 x，所以最后 x 和 get<0>(refs) 都读到 30。get<0> 的 0 必须在编译时确定，因为换一个位置可能连返回类型都变了。
+
 ## 6 tuple 保存多个位置字段
 
 头文件 `<tuple>`。适合少量临时组合或多返回值：

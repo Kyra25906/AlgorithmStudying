@@ -35,6 +35,28 @@ push_front/push_back 插入，pop_front/pop_back 删除且不返回元素。取�
 
 std::sort 要求随机访问迭代器，不能用于 list/forward_list；使用它们的成员 sort，复杂度 O(n log n)，且稳定。成员 remove_if 直接删除节点，不需要接 erase。list 的成员 unique 也会真正删除相邻等价节点。
 
+## 手推连续删除为何需要前驱
+
+给单链表放入 2 → 4 → 5 → 6。目标是删除所有偶数。prev 保存上一个保留的节点，cur 指向待判定节点。开始时还没有保留任何节点，因此 prev 用 before_begin()。
+
+|cur|动作|操作后的 prev|下一个 cur|
+|---|---|---|---|
+|2|删除首项|首前位置|4|
+|4|继续删除|首前位置|5|
+|5|保留并前进|5|6|
+|6|删除尾项|5|end()|
+
+```cpp
+auto prev = f.before_begin();
+auto cur = f.begin();
+while (cur != f.end()) {
+    if (*cur % 2 == 0) cur = f.erase_after(prev);
+    else { prev = cur; ++cur; }
+}
+```
+
+第一步删除 2 时返回的已经是 4，再做一次 ++cur 会漏检 4。删除分支始终保留前驱，才能继续修改它的下一条连接。每个元素只检查一次，总时间 O(n)，只保留两个迭代器。
+
 ## 分层练习
 
 1. 预测上述 splice 后两容器的值和长度。

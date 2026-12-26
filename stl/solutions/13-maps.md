@@ -1,4 +1,7 @@
-# 第13章练习提示
+# 第13章 map 与 multimap 自测解答
 
-1. 先区分构建成本、单次操作成本和空间开销；具体边界以讲义所列接口条件为准。
-2. 先写状态预测，再修改[示例](../examples/13-maps.cpp)中的数据并运行断言；空容器不得解引用 end 或调用空队列的 top/front。
+第一次登记 0 分后执行 try_emplace(id,90)，学生的分数是多少？
+
+0。返回的 pair 中 second 为 false，first 指向原记录。想更正成绩应使用 insert_or_assign。
+
+[回到讲义](../lessons/13-maps.md)

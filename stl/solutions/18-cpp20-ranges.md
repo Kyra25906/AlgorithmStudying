@@ -1,4 +1,7 @@
-# 第18章练习提示
+# 第18章 C++20 contains、erase_if 与 ranges 自测解答
 
-1. 先区分构建成本、单次操作成本和空间开销；具体边界以讲义所列接口条件为准。
-2. 先写状态预测，再修改[示例](../examples/18-cpp20-ranges.cpp)中的数据并运行断言；空容器不得解引用 end 或调用空队列的 top/front。
+若把 filter 和 erase_if 都传入 isOdd，两个操作分别留下什么？
+
+视图显示 1、3，原数组仍有四项。随后 erase_if 从原数组删除 1、3，剩下 2、4。
+
+[回到讲义](../lessons/18-cpp20-ranges.md)

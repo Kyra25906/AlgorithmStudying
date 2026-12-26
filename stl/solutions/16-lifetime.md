@@ -1,4 +1,7 @@
-# 第16章练习提示
+# 第16章 移动、emplace 与生命周期 自测解答
 
-1. 先区分构建成本、单次操作成本和空间开销；具体边界以讲义所列接口条件为准。
-2. 先写状态预测，再修改[示例](../examples/16-lifetime.cpp)中的数据并运行断言；空容器不得解引用 end 或调用空队列的 top/front。
+函数返回 std::tie(passed,total) 用 auto 推导类型，安全吗？
+
+两个变量均为普通局部变量时不安全。tie 生成引用元组，离开函数就悬空。用 make_tuple(passed,total) 或值成员的 pair 即可。
+
+[回到讲义](../lessons/16-lifetime.md)
